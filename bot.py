@@ -3,9 +3,10 @@ from discord.ext import tasks
 import asyncio
 from datetime import datetime, timedelta
 import pytz
+import os
 
-TOKEN = "MTUzMTM2NjcwNzUzOTQ3NjYzMQ.Gbyc0n.m9l7DbNa7bK5AkeilYn4sg-i8jJpZzopzC7ML0"
-CHANNEL_ID = 1530632434897518623  # ← Replace with your real #timezones channel ID
+TOKEN = os.environ.get("DISCORD_TOKEN")
+CHANNEL_ID = 1530632434897518623
 
 CITIES = [
     ("🇧🇷", "São Paulo", "America/Sao_Paulo"),
@@ -38,19 +39,19 @@ class Bot(discord.Client):
         channel = self.get_channel(CHANNEL_ID)
         if channel:
             embed = discord.Embed(
-                title="Server Region Times",
+                title="🌍 Server Region Times",
                 description=format_times(),
                 color=0x2f3136
             )
+            embed.set_footer(text="Updates every hour on the hour.")
             await channel.send(embed=embed)
 
     @post.before_loop
     async def before_post(self):
         await self.wait_until_ready()
-        # Align to next :00
         now = datetime.now()
         next_hour = (now + timedelta(hours=1)).replace(minute=0, second=10)
         await asyncio.sleep((next_hour - now).total_seconds())
 
 bot = Bot()
-bot.run(MTUzMTM2NjcwNzUzOTQ3NjYzMQ.Gbyc0n.m9l7DbNa7bK5AkeilYn4sg-i8jJpZzopzC7ML0)
+bot.run(TOKEN)
